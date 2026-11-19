@@ -1,6 +1,16 @@
-import { PrismaClient } from '@prisma/client';
+ import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
+
+let n = 0;
+const book = (title: string, author: string, publishedYear: number) => ({
+  title,
+  author,
+  publishedYear,
+  isbn: `978-1-00000-${String(++n).padStart(3, '0')}-0`,
+  totalCopies: 3,
+});
 
 async function main() {
   await prisma.book.deleteMany();
@@ -11,10 +21,10 @@ async function main() {
       name: 'Fantasy',
       books: {
         create: [
-          { title: 'The Hobbit', author: 'J.R.R. Tolkien', publishedYear: 1937 },
-          { title: 'A Wizard of Earthsea', author: 'Ursula K. Le Guin', publishedYear: 1968 },
-          { title: 'The Name of the Wind', author: 'Patrick Rothfuss', publishedYear: 2007 },
-          { title: 'Mistborn', author: 'Brandon Sanderson', publishedYear: 2006 },
+          book('The Hobbit', 'J.R.R. Tolkien', 1937),
+          book('A Wizard of Earthsea', 'Ursula K. Le Guin', 1968),
+          book('The Name of the Wind', 'Patrick Rothfuss', 2007),
+          book('Mistborn', 'Brandon Sanderson', 2006),
         ],
       },
     },
@@ -25,10 +35,10 @@ async function main() {
       name: 'Science Fiction',
       books: {
         create: [
-          { title: 'Dune', author: 'Frank Herbert', publishedYear: 1965 },
-          { title: 'Neuromancer', author: 'William Gibson', publishedYear: 1984 },
-          { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', publishedYear: 1969 },
-          { title: 'Foundation', author: 'Isaac Asimov', publishedYear: 1951 },
+          book('Dune', 'Frank Herbert', 1965),
+          book('Neuromancer', 'William Gibson', 1984),
+          book('The Left Hand of Darkness', 'Ursula K. Le Guin', 1969),
+          book('Foundation', 'Isaac Asimov', 1951),
         ],
       },
     },
@@ -39,10 +49,10 @@ async function main() {
       name: 'Mystery',
       books: {
         create: [
-          { title: 'Murder on the Orient Express', author: 'Agatha Christie', publishedYear: 1934 },
-          { title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', publishedYear: 1902 },
-          { title: 'Gone Girl', author: 'Gillian Flynn', publishedYear: 2012 },
-          { title: 'The Big Sleep', author: 'Raymond Chandler', publishedYear: 1939 },
+          book('Murder on the Orient Express', 'Agatha Christie', 1934),
+          book('The Hound of the Baskervilles', 'Arthur Conan Doyle', 1902),
+          book('Gone Girl', 'Gillian Flynn', 2012),
+          book('The Big Sleep', 'Raymond Chandler', 1939),
         ],
       },
     },
@@ -53,16 +63,23 @@ async function main() {
       name: 'Non-Fiction',
       books: {
         create: [
-          { title: 'Sapiens', author: 'Yuval Noah Harari', publishedYear: 2011 },
-          { title: 'Educated', author: 'Tara Westover', publishedYear: 2018 },
-          { title: 'The Pragmatic Programmer', author: 'Andrew Hunt', publishedYear: 1999 },
-          { title: 'Atomic Habits', author: 'James Clear', publishedYear: 2018 },
+          book('Sapiens', 'Yuval Noah Harari', 2011),
+          book('Educated', 'Tara Westover', 2018),
+          book('The Pragmatic Programmer', 'Andrew Hunt', 1999),
+          book('Atomic Habits', 'James Clear', 2018),
         ],
       },
     },
   });
 
-  console.log('Seeded 4 genres and 16 books');
+  const password = await bcrypt.hash(process.env.SEED_LIBRARIAN_PASSWORD ?? 'Librarian123!', 10);
+  await prisma.user.upsert({
+    where: { email: 'librarian@example.com' },
+    update: {},
+    create: { email: 'librarian@example.com', name: 'Lena Librarian', password, role: 'LIBRARIAN' },
+  });
+
+  console.log('Seeded 4 genres, 16 books and 1 librarian');
 }
 
 main()
