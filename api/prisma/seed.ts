@@ -13,6 +13,9 @@ const book = (title: string, author: string, publishedYear: number) => ({
 });
 
 async function main() {
+  // Delete in this order: bookings and borrow requests point at other tables
+  await prisma.booking.deleteMany();
+  await prisma.borrowRequest.deleteMany();
   await prisma.book.deleteMany();
   await prisma.genre.deleteMany();
 
@@ -79,7 +82,15 @@ async function main() {
     create: { email: 'librarian@example.com', name: 'Lena Librarian', password, role: 'LIBRARIAN' },
   });
 
-  console.log('Seeded 4 genres, 16 books and 1 librarian');
+  for (const name of ['Study Room A', 'Study Room B', 'Group Discussion Room', 'Computer Lab']) {
+    await prisma.space.upsert({
+      where: { name },
+      update: {},
+      create: { name, capacity: 4 },
+    });
+  }
+
+  console.log('Seeded 4 genres, 16 books, 1 librarian and 4 spaces');
 }
 
 main()
